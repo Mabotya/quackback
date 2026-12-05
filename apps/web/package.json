@@ -24,6 +24,7 @@
     "intl:compile": "formatjs compile src/locales/en.json --out-file src/locales/compiled/en.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@aws-sdk/client-s3": "^3.1131.0",
     "@aws-sdk/s3-request-presigner": "^3.1131.0",
     "@base-ui/react": "^1.8.0",
