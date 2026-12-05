@@ -14,7 +14,7 @@ const claude = vi.hoisted(() => {
 })
 vi.mock('@anthropic-ai/sdk', () => ({
   default: class {
-    beta = { messages: { stream: claude.stream } }
+    messages = { stream: claude.stream }
     constructor(options: unknown) {
       claude.options = options
     }
@@ -41,7 +41,7 @@ describe('public content translation', () => {
     expect(railwayGlossary(['Hasuda-Chayamichi']).some((t) => t.ja === '蓮田茶屋道')).toBe(true)
     expect(railwayGlossary(['xHasuda-Chayamichix']).some((t) => t.ja === '蓮田茶屋道')).toBe(false)
   })
-  it('uses Claude with low effort and refusal fallbacks', async () => {
+  it('uses Claude Haiku with low effort and JSON output', async () => {
     vi.stubEnv('TRANSLATION_ANTHROPIC_API_KEY', 'test-key')
     claude.finalMessage.mockResolvedValue({
       stop_reason: 'end_turn',
@@ -57,11 +57,10 @@ describe('public content translation', () => {
     expect(result.contentJson.content?.[0].text).toBe('こんにちは')
     expect(claude.options).toEqual(expect.objectContaining({ apiKey: 'test-key', maxRetries: 1 }))
     const params = claude.stream.mock.calls[0][0]
-    expect(params.model).toBe('claude-opus-5-5')
+    expect(params.model).toBe('claude-haiku-5-5')
     expect(params.output_config.effort).toBe('low')
     expect(params.output_config.format.type).toBe('json_schema')
-    expect(params.betas).toEqual(['server-side-fallback-2026-07-01'])
-    expect(params.fallbacks).toBe('default')
+    expect(params.betas).toBeUndefined()
     expect(JSON.parse(params.messages[0].content)).toEqual(
       expect.objectContaining({ target_language: 'ja', texts: ['hello'] })
     )
